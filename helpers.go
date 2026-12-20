@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"net/http"
+	"net/url"
 	"regexp"
 )
 
@@ -31,4 +33,17 @@ func humanReadableSize(size int64) string {
 func isValidFilename(s string) bool {
 	re := regexp.MustCompile(`^[a-zA-Z0-9._-]+$`)
 	return re.MatchString(s)
+}
+
+// markSameOrigin sets Sec-Fetch-Site on requests whose Origin is the host they were sent to.
+// Immich 4 blocks cross-origin requests that use the session cookie. Without Sec-Fetch-Site, which browsers
+// omit on plain HTTP, it compares Origin with Host, and Host is replaced when forwarding to the upstream.
+func markSameOrigin(r *http.Request) {
+	if r.Header.Get("Sec-Fetch-Site") != "" {
+		return
+	}
+	origin, err := url.Parse(r.Header.Get("Origin"))
+	if err == nil && origin.Host != "" && origin.Host == r.Host {
+		r.Header.Set("Sec-Fetch-Site", "same-origin")
+	}
 }
