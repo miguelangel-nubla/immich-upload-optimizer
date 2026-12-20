@@ -101,6 +101,8 @@ func main() {
 	handler := func(w http.ResponseWriter, r *http.Request) {
 		requestLogger := newCustomLogger(baseLogger, fmt.Sprintf("%s: ", strings.Split(r.RemoteAddr, ":")[0]))
 
+		markSameOrigin(r)
+
 		if r.URL.Path == "/_immich-upload-optimizer/wait" {
 			continueJob(r, w, requestLogger)
 			return
