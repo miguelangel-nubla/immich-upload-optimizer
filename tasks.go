@@ -116,10 +116,13 @@ func (tp *TaskProcessor) Process(tasks []Task) (err error) {
 		break
 	}
 
-	if len(errors) > 1 {
-		err = fmt.Errorf("errors: %v", errors)
-	} else if len(errors) == 1 {
-		err = errors[0]
+	// Only report task failures when no task succeeded.
+	if err != nil {
+		if len(errors) > 1 {
+			err = fmt.Errorf("errors: %v", errors)
+		} else if len(errors) == 1 {
+			err = errors[0]
+		}
 	}
 
 	return

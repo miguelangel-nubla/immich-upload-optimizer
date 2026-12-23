@@ -62,14 +62,6 @@ func init() {
 	flag.StringVar(&configFile, "tasks_file", viper.GetString("tasks_file"), "Path to the configuration file")
 	flag.StringVar(&filterPath, "filter_path", viper.GetString("filter_path"), "Only convert files uploaded to specific path. Advanced, leave default for immich")
 	flag.StringVar(&filterFormKey, "filter_form_key", viper.GetString("filter_form_key"), "Only convert files uploaded with specific form key. Advanced, leave default for immich")
-	flag.Parse()
-
-	if showVersion {
-		fmt.Println(printVersion())
-		os.Exit(0)
-	}
-
-	validateInput()
 }
 
 func validateInput() {
@@ -94,6 +86,17 @@ func validateInput() {
 }
 
 func main() {
+	// Parsed here rather than in init() so the package can be tested: the
+	// testing package registers its flags only after package init has run.
+	flag.Parse()
+
+	if showVersion {
+		fmt.Println(printVersion())
+		os.Exit(0)
+	}
+
+	validateInput()
+
 	baseLogger := log.New(os.Stdout, "", log.Ldate|log.Ltime)
 
 	proxy := httputil.NewSingleHostReverseProxy(remote)
